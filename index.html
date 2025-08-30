@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unnamed PharmaWeb - Order System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .product {
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .product label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        form {
+            margin-top: 20px;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+        }
+        input[type="number"] {
+            width: 60px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #status {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Unnamed PharmaWeb - Pharmacy Ordering System</h1>
+    <p>Welcome to Unnamed PharmaWeb. Select the quantities of medications you wish to order below. Provide your email and delivery address to complete the order.</p>
+
+    <!-- Product list - hardcoded for simplicity; in a real system, this could be fetched from backend -->
+    <div class="product">
+        <label>Aspirin (Stock will be checked on submit):</label>
+        <input type="number" id="aspirin" min="0" value="0">
+    </div>
+    <div class="product">
+        <label>Ibuprofen:</label>
+        <input type="number" id="ibuprofen" min="0" value="0">
+    </div>
+    <div class="product">
+        <label>Paracetamol:</label>
+        <input type="number" id="paracetamol" min="0" value="0">
+    </div>
+    <!-- Add more products as needed -->
+
+    <form id="orderForm">
+        <label for="email">Your Email:</label>
+        <input type="email" id="email" required>
+        <br><br>
+        <label for="address">Delivery Address:</label>
+        <textarea id="address" required></textarea>
+        <br><br>
+        <button type="submit">Place Order</button>
+    </form>
+
+    <div id="status"></div>
+
+    <script>
+        document.getElementById('orderForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const order = {
+                items: {
+                    aspirin: parseInt(document.getElementById('aspirin').value) || 0,
+                    ibuprofen: parseInt(document.getElementById('ibuprofen').value) || 0,
+                    paracetamol: parseInt(document.getElementById('paracetamol').value) || 0
+                    // Add more items here
+                },
+                email: document.getElementById('email').value,
+                address: document.getElementById('address').value
+            };
+
+            if (Object.values(order.items).every(q => q === 0)) {
+                document.getElementById('status').textContent = 'Please select at least one item.';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:5000/order', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(order)
+                });
+
+                const result = await response.json();
+                document.getElementById('status').textContent = result.message;
+            } catch (error) {
+                document.getElementById('status').textContent = 'Error placing order: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>
